@@ -63,3 +63,99 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+---
+
+## Repository Guide (for AI assistants and contributors)
+
+> This section documents the repository itself. If you copied this file into another project, this section is irrelevant there — remove it.
+
+### Purpose
+
+This repository distributes Karpathy-inspired behavioral guidelines for AI coding assistants. The same four principles are maintained in sync across three delivery formats:
+
+| Format | File | Used by |
+|--------|------|---------|
+| Claude Code per-project | `CLAUDE.md` | Users who `curl` the file into their project |
+| Claude Code plugin/skill | `skills/karpathy-guidelines/SKILL.md` + `.claude-plugin/` | Users who install via the plugin marketplace |
+| Cursor project rule | `.cursor/rules/karpathy-guidelines.mdc` | Users who open this repo in Cursor, or copy the rule to another project |
+
+### File Structure
+
+```
+/
+├── CLAUDE.md                              # Behavioral guidelines + this repo guide
+├── CURSOR.md                              # Cursor-specific setup instructions
+├── EXAMPLES.md                            # Code examples for each principle (bad vs. good)
+├── README.md                              # Main README with install instructions (English)
+├── README.zh.md                           # Simplified Chinese translation of README
+├── .claude-plugin/
+│   ├── plugin.json                        # Plugin metadata (name, version, author, skills ref)
+│   └── marketplace.json                   # Marketplace listing (id, description, category)
+├── .cursor/
+│   └── rules/
+│       └── karpathy-guidelines.mdc        # Cursor rule with alwaysApply: true frontmatter
+└── skills/
+    └── karpathy-guidelines/
+        └── SKILL.md                       # Claude Code skill with YAML frontmatter
+```
+
+### The Sync Rule (critical)
+
+**Whenever the four principles change, update all three content files in the same commit:**
+
+1. `CLAUDE.md` — the principles section (everything above the `---` separator before this section)
+2. `.cursor/rules/karpathy-guidelines.mdc` — the rule body
+3. `skills/karpathy-guidelines/SKILL.md` — the skill body
+
+These files must always contain identical principle text. The `CURSOR.md` file documents this requirement for human contributors.
+
+### Format Conventions
+
+**`skills/karpathy-guidelines/SKILL.md`** — requires YAML frontmatter:
+```yaml
+---
+name: karpathy-guidelines
+description: <one-line description for the skill picker>
+license: MIT
+---
+```
+
+**`.cursor/rules/karpathy-guidelines.mdc`** — requires MDC frontmatter:
+```yaml
+---
+description: <one-line description>
+alwaysApply: true
+---
+```
+
+**`.claude-plugin/plugin.json`** — declares the plugin and points to the skills directory:
+```json
+{
+  "name": "andrej-karpathy-skills",
+  "skills": ["./skills/karpathy-guidelines"]
+}
+```
+
+**`.claude-plugin/marketplace.json`** — marketplace listing metadata (category, keywords, author, version).
+
+### No Build System
+
+This repo has no build steps, no test suite, and no CI. All content is plain Markdown. The only "workflow" is keeping the three principle files in sync.
+
+### Making Changes
+
+| Change type | Files to touch |
+|-------------|---------------|
+| Principle text (the four rules) | `CLAUDE.md` + `.cursor/rules/karpathy-guidelines.mdc` + `skills/karpathy-guidelines/SKILL.md` |
+| Code examples | `EXAMPLES.md` only |
+| Install instructions | `README.md` and/or `CURSOR.md` only |
+| Plugin/marketplace metadata | `.claude-plugin/plugin.json` and/or `.claude-plugin/marketplace.json` |
+| Chinese translation | `README.zh.md` to mirror `README.md` |
+
+### Scope
+
+This is a documentation-only repository. Do not add:
+- Test runners or CI pipelines (there is nothing executable to test)
+- Source code files (all content is Markdown)
+- Version management scripts (versions are bumped manually in the JSON metadata files)
